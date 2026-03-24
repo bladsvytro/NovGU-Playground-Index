@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>XXX MEGA ULTRA TEAM | Рейтинг детских площадок</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    
+    <!-- GSAP -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    
+    <style>
+        :root {
+            --bg-deep: #03050b;
+            --bg-surface: #0a0f1a;
+            --bg-card: #0e1522;
+            --neon: #00ccff;
+            --neon-glow: rgba(0, 204, 255, 0.4);
+            --neon-dim: rgba(0, 204, 255, 0.15);
+            --text-primary: #eef5ff;
+            --text-secondary: #8aaec0;
+            --border-light: #1e3a4a;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            overflow-x: hidden;
+            line-height: 1.5;
+        }
+        
+        /* HUD сетка */
+        .grid-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(rgba(0, 204, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 204, 255, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        /* scanline */
+        .scanline {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(0deg, transparent 0%, rgba(0, 204, 255, 0.05) 50%, transparent 100%);
+            animation: scanMove 8s linear infinite;
+            pointer-events: none;
+            z-index: 1;
+        }
+        
+        @keyframes scanMove {
+            0% { transform: translateY(-100%); }
+            100% { transform: translateY(100%); }
+        }
+        
+        /* noise overlay */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: repeating-radial-gradient(circle at 20% 30%, rgba(0,0,0,0.1), rgba(0,0,0,0.1) 2px, transparent 2px, transparent 4px);
+            pointer-events: none;
+            z-index: 1;
+            opacity: 0.3;
+        }
+        
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 2rem 4rem;
+            position: relative;
+            z-index: 10;
+        }
+        
+        /* glassmorphism карточки */
+        .tech-card {
+            background: rgba(10, 18, 30, 0.65);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--neon-dim);
+            margin-bottom: 2rem;
+            transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            opacity: 0;
+            transform: translateY(40px);
+        }
+        
+        .tech-card.revealed {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        .tech-card:hover {
+            border-color: var(--neon);
+            box-shadow: 0 0 35px var(--neon-glow);
+            transform: translateY(-4px);
+        }
+        
+        .card-inner {
+            padding: 2rem 2rem;
+        }
+        
+        /* заголовки */
+        h1 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 3.5rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #fff, var(--neon));
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-transform: uppercase;
+            letter-spacing: -0.02em;
+            position: relative;
+        }
+        
+        h1.glitch {
+            animation: glitch 3s infinite;
+        }
+        
+        @keyframes glitch {
+            0%, 100% { text-shadow: none; }
+            92% { text-shadow: none; }
+            93% { text-shadow: -2px 0 var(--neon), 2px 0 #ff00aa; }
+            94% { text-shadow: 2px 0 var(--neon), -2px 0 #ff00aa; }
+            95% { text-shadow: none; }
+        }
+        
+        h2 {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.6rem;
+            font-weight: 600;
+            border-left: 4px solid var(--neon);
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        /* team grid — с центрированием Владислава */
+        .team-grid {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: stretch;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .member-card {
+            background: linear-gradient(145deg, #0f1728, #080e18);
+            border: 1px solid var(--neon-dim);
+            width: 280px;
+            padding: 2rem 1.2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .member-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0,204,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .member-card:hover::before {
+            left: 100%;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--neon);
+            box-shadow: 0 0 25px var(--neon-glow);
+        }
+        
+        /* выделение Владислава */
+        .member-card.center-glow {
+            border: 2px solid var(--neon);
+            box-shadow: 0 0 30px var(--neon-glow);
+            background: linear-gradient(145deg, #122438, #09121f);
+            transform: scale(1.02);
+        }
+        
+        .member-card.center-glow:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        
+        .member-icon {
+            font-size: 3rem;
+            color: var(--neon);
+            margin-bottom: 1rem;
+        }
+        
+        .member-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin: 0.5rem 0;
+        }
+        
+        .member-badge {
+            display: inline-block;
+            border: 1px solid var(--neon);
+            padding: 0.2rem 1rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            margin: 0.5rem 0;
+            letter-spacing: 1px;
+            color: var(--neon);
+            background: transparent;
+        }
+        
+        .member-desc {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        
+        /* stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.2rem;
+        }
+        
+        .stat-card {
+            background: rgba(0, 20, 40, 0.6);
+            border: 1px solid var(--border-light);
+            padding: 1.2rem;
+            text-align: center;
+            transition: 0.2s;
+        }
+        
+        .stat-card:hover {
+            border-color: var(--neon);
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--neon);
+        }
+        
+        /* lists */
+        .list-tech {
+            list-style: none;
+            padding-left: 0;
+        }
+        
+        .list-tech li {
+            margin-bottom: 0.7rem;
+            padding-left: 1.4rem;
+            position: relative;
+        }
+        
+        .list-tech li::before {
+            content: "▹";
+            position: absolute;
+            left: 0;
+            color: var(--neon);
+        }
+        
+        .formula {
+            background: rgba(0, 30, 50, 0.5);
+            border: 1px solid var(--neon);
+            padding: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.2rem;
+            text-align: center;
+            margin: 1rem 0;
+        }
+        
+        .risk-item {
+            background: rgba(0, 30, 50, 0.3);
+            border-left: 3px solid var(--neon);
+            padding: 0.8rem;
+            margin-bottom: 1rem;
+        }
+        
+        .two-col {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: space-between;
+        }
+        
+        .col {
+            flex: 1;
+            min-width: 240px;
+        }
+        
+        .footer {
+            text-align: center;
+            padding-top: 2rem;
+            font-family: monospace;
+            border-top: 1px solid var(--border-light);
+            margin-top: 1rem;
+            font-size: 0.7rem;
+        }
+        
+        /* toggle button */
+        .theme-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0, 30, 50, 0.8);
+            backdrop-filter: blur(8px);
+            border: 1px solid var(--neon);
+            padding: 0.6rem 1rem;
+            cursor: pointer;
+            z-index: 100;
+            font-family: monospace;
+            font-size: 0.8rem;
+            transition: 0.2s;
+        }
+        
+        .theme-toggle:hover {
+            background: var(--neon);
+            color: #000;
+        }
+        
+        @media (max-width: 768px) {
+            .container { padding: 1rem; }
+            .card-inner { padding: 1.2rem; }
+            h1 { font-size: 2rem; }
+            h2 { font-size: 1.3rem; }
+            .member-card { width: 260px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="grid-overlay"></div>
+<div class="scanline"></div>
+<div class="noise"></div>
+
+<div class="container">
+    
+    <!-- Title -->
+    <div class="tech-card" id="titleCard">
+        <div class="card-inner" style="text-align: center;">
+            <div style="margin-bottom: 0.5rem; font-family: monospace; color: var(--neon); letter-spacing: 2px;">
+                # OBJECTIVE RANKING ENGINE
+            </div>
+            <h1 class="glitch">РЕЙТИНГ ДЕТСКИХ ПЛОЩАДОК</h1>
+            <p style="font-size: 1rem; max-width: 700px; margin: 1rem auto;">интегральный индекс проблемности → математика вместо эмоций</p>
+            <div style="display: flex; gap: 0.8rem; justify-content: center; flex-wrap: wrap; margin-top: 1.5rem;">
+                <span style="border: 1px solid var(--neon); padding: 0.3rem 1rem;">Statistica</span>
+                <span style="border: 1px solid var(--neon); padding: 0.3rem 1rem;">NLP + Geo</span>
+                <span style="border: 1px solid var(--neon); padding: 0.3rem 1rem;">АНО «Диалог-Регионы»</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- XXX MEGA ULTRA TEAM - Владислав по центру -->
+    <div class="tech-card" id="teamCard">
+        <div class="card-inner">
+            <h2><i class="fas fa-crown" style="margin-right: 10px; color: var(--neon);"></i> XXX MEGA ULTRA TEAM</h2>
+            <div class="team-grid">
+                <!-- Дмитрий Ефимов (левый) -->
+                <div class="member-card">
+                    <div class="member-icon"><i class="fas fa-code"></i></div>
+                    <div class="member-name">Дмитрий Ефимов</div>
+                    <div class="member-badge">TECH LEAD</div>
+                    <div class="member-desc">архитектура • дашборд • NLP-конвейер</div>
+                </div>
+                
+                <!-- Владислав Наумов (центр, выделен) -->
+                <div class="member-card center-glow">
+                    <div class="member-icon"><i class="fas fa-chart-line"></i></div>
+                    <div class="member-name">Наумов Владислав</div>
+                    <div class="member-badge">⚡ STRATEGY DIRECTOR ⚡</div>
+                    <div class="member-desc">методология • валидация KPI • заказчик</div>
+                    <div style="margin-top: 0.4rem; font-size: 0.7rem; color: var(--neon);">✧ CORE STRATEGIST ✧</div>
+                </div>
+                
+                <!-- Медведев Денис (правый) -->
+                <div class="member-card">
+                    <div class="member-icon"><i class="fas fa-brain"></i></div>
+                    <div class="member-name">Медведев Денис</div>
+                    <div class="member-badge">DATA ARCHITECT</div>
+                    <div class="member-desc">Statistica • весовые модели • кластеризация</div>
+                </div>
+            </div>
+            <p style="text-align: center; font-size: 0.75rem; font-family: monospace; opacity: 0.7;">от неструктурированных жалоб к объективному рейтингу</p>
+        </div>
+    </div>
+    
+    <!-- Проблема + Актуальность -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <div class="two-col">
+                <div class="col">
+                    <h2>⚠️ Проблема</h2>
+                    <p>Тысячи жалоб на детские площадки в соцсетях. Ручная обработка и отсутствие ранжирования ведут к задержкам решений и неэффективному распределению бюджета.</p>
+                    <div class="risk-item" style="margin-top: 1rem;">
+                        <i class="fas fa-chart-simple"></i> Невозможно объективно сравнить районы без единой метрики
+                    </div>
+                </div>
+                <div class="col">
+                    <h2>🎯 Актуальность</h2>
+                    <p>Нет объективных механизмов ранжирования жалоб → субъективность. Наш проект внедряет <strong>математический аппарат</strong> для приоритизации детских площадок.</p>
+                    <div style="border-left: 3px solid var(--neon); padding-left: 1rem; margin-top: 1rem;">
+                        первый в регионе интегральный индекс на базе Statistica
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Цель + KPI -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <div class="two-col">
+                <div class="col">
+                    <h2>🚩 Цель</h2>
+                    <p>Ускорение решений по строительству/замене детских площадок через рейтинг жалоб на основе математической модели.</p>
+                    <ul class="list-tech" style="margin-top: 1rem;">
+                        <li>Анализ сообщений → обработка Statistica</li>
+                        <li>Весовая модель (3 уровня приоритета)</li>
+                        <li>Дашборд + рекомендации</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h2>📊 KPI успешности</h2>
+                    <div class="stats-grid">
+                        <div class="stat-card"><div class="stat-number" data-target="80">0</div>% геопривязка</div>
+                        <div class="stat-card"><div class="stat-number" data-target="3">0</div> уровня приоритета</div>
+                        <div class="stat-card"><div class="stat-number" data-target="70">0</div>% корреляция с оф. жалобами</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Новизна + Аналоги -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <div class="two-col">
+                <div class="col">
+                    <h2>🔄 Аналоги</h2>
+                    <ul class="list-tech">
+                        <li>«Инцидент Менеджмент» — только фиксация</li>
+                        <li>Платформа обратной связи (ПОС) — нет интегрального индекса</li>
+                        <li>Краудсорсинговые карты — без математической модели</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h2>✨ Новизна</h2>
+                    <ul class="list-tech">
+                        <li>Математическая статистика (Statistica) для индекса проблемности</li>
+                        <li>Алгоритм рейтингования (тональность + частота + динамика)</li>
+                        <li>Специализация: детские площадки → объективное ранжирование</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Математическое ядро -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <h2>🧠 Математическое ядро</h2>
+            <div class="formula">
+                I = w₁·F + w₂·T + w₃·D + w₄·G
+            </div>
+            <div class="two-col">
+                <div class="col">
+                    <ul class="list-tech">
+                        <li><strong>F</strong> – частота обращений</li>
+                        <li><strong>T</strong> – тональность (негатив)</li>
+                        <li><strong>D</strong> – динамика за периоды</li>
+                        <li><strong>G</strong> – точность геопривязки</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <p>Веса определяются методом главных компонент и кластерного анализа в <strong>Statistica</strong>. Валидация через корреляцию с официальными жалобами.</p>
+                    <div style="margin-top: 1rem;"><span style="border:1px solid var(--neon); padding:0.2rem 0.8rem;">Python NLP + Geocoder</span></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Статус + Roadmap -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <div class="two-col">
+                <div class="col">
+                    <h2>📡 Текущий статус</h2>
+                    <ul class="list-tech">
+                        <li>✅ Команда сформирована, роли определены</li>
+                        <li>✅ Получены данные соцсетей от заказчика</li>
+                        <li>✅ Первичная очистка, частотный анализ</li>
+                        <li>⏳ Пилотная геопривязка (неделя 1)</li>
+                        <li>⏳ Разведочный анализ в Statistica</li>
+                    </ul>
+                </div>
+                <div class="col">
+                    <h2>🗺️ Roadmap</h2>
+                    <ul class="list-tech">
+                        <li>Анализ данных → формула рейтинга</li>
+                        <li>Прототип дашборда + интерактивная карта</li>
+                        <li>Валидация модели (корреляция ≥0.7)</li>
+                        <li>Итоговый отчёт и приложение</li>
+                    </ul>
+                    <div class="risk-item" style="margin-top: 1rem;">ближайшие 2 недели: согласование весов, MVP геопривязки</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Риски -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <h2>⚠️ Риски & Стратегии</h2>
+            <div class="two-col">
+                <div class="col">
+                    <div class="risk-item"><strong>Неполнота данных / геопривязка</strong><br>Семантический поиск, обратный геокодинг, ручная модерация</div>
+                    <div class="risk-item"><strong>Эмоциональные обращения</strong><br>Коэффициент понижения субъективности</div>
+                </div>
+                <div class="col">
+                    <div class="risk-item"><strong>Разнородность форматов</strong><br>ETL-конвейер, унификация датасета</div>
+                    <div class="risk-item"><strong>Масштабируемость</strong><br>MVP для 3 районов → масштабирование</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Заказчик -->
+    <div class="tech-card">
+        <div class="card-inner">
+            <div class="two-col">
+                <div class="col">
+                    <h2>🤝 Заказчик</h2>
+                    <div style="background: rgba(0,20,40,0.5); border: 1px solid var(--border-light); padding: 1rem;">
+                        <p><strong>АНО «Диалог-Регионы»</strong><br>Руководитель: Чуркин О.О.<br>📞 <a href="tel:89633333110" style="color: var(--neon);">8 963 333-31-10</a></p>
+                        <p>Формат: регулярные демо, согласование модели</p>
+                    </div>
+                </div>
+                <div class="col">
+                    <h2>🏆 Итоговый продукт</h2>
+                    <ul class="list-tech">
+                        <li>Приложение для анализа жалоб (дашборд + карта)</li>
+                        <li>Интегральный рейтинг проблемных зон</li>
+                        <li>Объективный инструмент распределения бюджета</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="footer">
+        <span>⚡ XXX MEGA ULTRA TEAM ⚡ | Statistica • Neural Ranking • NLP • Geo Analytics | 2026</span>
+    </div>
+</div>
+
+<div class="theme-toggle" id="themeToggle">
+    <i class="fas fa-sync-alt"></i> NEON MODE
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+    // инициализация GSAP
+    gsap.registerPlugin(ScrollTrigger);
+    
+    // анимация появления карточек
+    const cards = document.querySelectorAll('.tech-card');
+    cards.forEach((card, index) => {
+        gsap.set(card, { opacity: 0, y: 50 });
+        gsap.to(card, {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            delay: index * 0.1,
+            scrollTrigger: {
+                trigger: card,
+                start: "top 85%",
+                toggleActions: "play none none reverse"
+            }
+        });
+    });
+    
+    // animated counters
+    const counters = document.querySelectorAll('.stat-number');
+    const animateCounter = (el) => {
+        const target = parseInt(el.dataset.target);
+        let current = 0;
+        const increment = target / 50;
+        const update = () => {
+            if (current < target) {
+                current += increment;
+                el.innerText = Math.ceil(current);
+                requestAnimationFrame(update);
+            } else {
+                el.innerText = target;
+            }
+        };
+        update();
+    };
+    
+    // запускаем счетчики при появлении
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                const counter = entry.target;
+                if (counter.innerText === '0' || counter.innerText === '0') {
+                    animateCounter(counter);
+                }
+                observer.unobserve(counter);
+            }
+        });
+    }, { threshold: 0.5 });
+    
+    counters.forEach(counter => observer.observe(counter));
+    
+    // toggle режима (усиление неона)
+    const toggleBtn = document.getElementById('themeToggle');
+    let neonIntensity = 1;
+    toggleBtn.addEventListener('click', () => {
+        const root = document.documentElement;
+        if (neonIntensity === 1) {
+            root.style.setProperty('--neon-glow', 'rgba(0, 204, 255, 0.8)');
+            root.style.setProperty('--neon-dim', 'rgba(0, 204, 255, 0.5)');
+            toggleBtn.style.boxShadow = '0 0 15px var(--neon)';
+            neonIntensity = 2;
+        } else {
+            root.style.setProperty('--neon-glow', 'rgba(0, 204, 255, 0.4)');
+            root.style.setProperty('--neon-dim', 'rgba(0, 204, 255, 0.15)');
+            toggleBtn.style.boxShadow = 'none';
+            neonIntensity = 1;
+        }
+    });
+    
+    // glitch эффект для h1
+    const glitchTitle = document.querySelector('h1');
+    setInterval(() => {
+        if (Math.random() > 0.95) {
+            glitchTitle.style.animation = 'none';
+            setTimeout(() => {
+                glitchTitle.style.animation = 'glitch 3s infinite';
+            }, 50);
+        }
+    }, 3000);
+</script>
+</body>
+</html>
