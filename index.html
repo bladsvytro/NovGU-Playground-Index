@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>XXX MEGA ULTRA TEAM | Рейтинг детских площадок</title>
+    <title>Playground Index | Рейтинг детских площадок</title>
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -324,27 +324,6 @@
             font-size: 0.7rem;
         }
         
-        /* toggle button */
-        .theme-toggle {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(0, 30, 50, 0.8);
-            backdrop-filter: blur(8px);
-            border: 1px solid var(--neon);
-            padding: 0.6rem 1rem;
-            cursor: pointer;
-            z-index: 100;
-            font-family: monospace;
-            font-size: 0.8rem;
-            transition: 0.2s;
-        }
-        
-        .theme-toggle:hover {
-            background: var(--neon);
-            color: #000;
-        }
-        
         @media (max-width: 768px) {
             .container { padding: 1rem; }
             .card-inner { padding: 1.2rem; }
@@ -378,15 +357,15 @@
         </div>
     </div>
     
-    <!-- XXX MEGA ULTRA TEAM - Владислав по центру -->
+    <!-- Команда проекта -->
     <div class="tech-card" id="teamCard">
         <div class="card-inner">
-            <h2><i class="fas fa-crown" style="margin-right: 10px; color: var(--neon);"></i> XXX MEGA ULTRA TEAM</h2>
+            <h2><i class="fas fa-users" style="margin-right: 10px; color: var(--neon);"></i> КОМАНДА ПРОЕКТА</h2>
             <div class="team-grid">
-                <!-- Дмитрий Ефимов (левый) -->
+                <!-- Антон (левый) -->
                 <div class="member-card">
                     <div class="member-icon"><i class="fas fa-code"></i></div>
-                    <div class="member-name">Дмитрий Ефимов</div>
+                    <div class="member-name">Антон</div>
                     <div class="member-badge">TECH LEAD</div>
                     <div class="member-desc">архитектура • дашборд • NLP-конвейер</div>
                 </div>
@@ -576,12 +555,8 @@
     </div>
     
     <div class="footer">
-        <span>⚡ XXX MEGA ULTRA TEAM ⚡ | Statistica • Neural Ranking • NLP • Geo Analytics | 2026</span>
+        <span>⚡ Playground Index Team ⚡ | Statistica • Neural Ranking • NLP • Geo Analytics | 2026</span>
     </div>
-</div>
-
-<div class="theme-toggle" id="themeToggle">
-    <i class="fas fa-sync-alt"></i> NEON MODE
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
@@ -638,24 +613,6 @@
     }, { threshold: 0.5 });
     
     counters.forEach(counter => observer.observe(counter));
-    
-    // toggle режима (усиление неона)
-    const toggleBtn = document.getElementById('themeToggle');
-    let neonIntensity = 1;
-    toggleBtn.addEventListener('click', () => {
-        const root = document.documentElement;
-        if (neonIntensity === 1) {
-            root.style.setProperty('--neon-glow', 'rgba(0, 204, 255, 0.8)');
-            root.style.setProperty('--neon-dim', 'rgba(0, 204, 255, 0.5)');
-            toggleBtn.style.boxShadow = '0 0 15px var(--neon)';
-            neonIntensity = 2;
-        } else {
-            root.style.setProperty('--neon-glow', 'rgba(0, 204, 255, 0.4)');
-            root.style.setProperty('--neon-dim', 'rgba(0, 204, 255, 0.15)');
-            toggleBtn.style.boxShadow = 'none';
-            neonIntensity = 1;
-        }
-    });
     
     // glitch эффект для h1
     const glitchTitle = document.querySelector('h1');
